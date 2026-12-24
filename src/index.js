@@ -141,6 +141,24 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// ── Error handler: body JSON tidak valid ──
+app.use((err, req, res, next) => {
+  if (err.type !== "entity.parse.failed") return next(err);
+
+  // Body sengaja tidak di-log karena bisa berisi password
+  console.warn(
+    `[${new Date().toISOString()}] JSON tidak valid: ${req.method} ${req.originalUrl}`,
+    `| ip=${req.headers["x-forwarded-for"] || req.ip}`,
+    `| ua=${req.headers["user-agent"]}`,
+    `| panjang=${req.headers["content-length"]}`,
+    `| ${err.message}`,
+  );
+
+  return res
+    .status(400)
+    .json({ success: false, message: "Format data tidak valid." });
+});
+
 const PORT = process.env.PORT || 3089;
 app.listen(PORT, () => {
   console.log(`🚀 Server Finance running on port ${PORT}`);
